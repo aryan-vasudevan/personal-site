@@ -25,8 +25,6 @@ const profile = {
     photo: asset(content.profile.photo),
     resume: asset(content.profile.resume),
 };
-// Fallback used until Google Drive is configured (e.g. in local dev).
-const localGallery = content.gallery.map((file) => ({ src: asset(file), full: asset(file) }));
 
 app.use(cors());
 app.use(express.json());
@@ -40,7 +38,7 @@ app.get('/api/profile', (req, res) => {
 });
 
 app.get('/api/gallery', async (req, res) => {
-    res.json(driveEnabled ? await getSection('gallery', BASE_URL) : localGallery);
+    res.json(driveEnabled ? await getSection('gallery', BASE_URL) : []);
 });
 
 app.get('/api/art', async (req, res) => {

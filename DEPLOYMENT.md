@@ -124,5 +124,4 @@ a photo is just uploading it to Drive. New uploads show up within ~10 minutes.
    For local dev, put the same two lines in `server/.env`.
 
 Photos are ordered by filename (1, 2, … 10), so number them to set the order. Any image format works, including iPhone HEIC.
-Without these variables the site falls back to the images listed in
-`server/data/content.json`.
+Without these variables the gallery is empty.
