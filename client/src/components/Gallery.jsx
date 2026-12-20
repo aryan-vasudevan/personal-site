@@ -66,7 +66,7 @@ function Gallery({ images }) {
                 {images.map((image, index) => (
                     <div
                         key={image.src}
-                        className="gallery-item fade-in-up"
+                        className="photo-frame gallery-item fade-in-up"
                         style={{ animationDelay: `${index * 0.05}s` }}
                         onClick={() => openModal(image)}
                     >

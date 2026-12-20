@@ -153,7 +153,7 @@ function App() {
                     <img
                         src={profile.photo}
                         alt={profile.name}
-                        className="profile-photo-large"
+                        className="photo-frame profile-photo-large"
                     />
                     <iframe
                         className="spotify-embed"
