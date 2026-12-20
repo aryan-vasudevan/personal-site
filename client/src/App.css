@@ -145,6 +145,19 @@
     margin-bottom: 24px;
 }
 
+/* Nav tags that leave the site get a darker fill and a trailing icon. */
+.tag-external {
+    background-color: var(--link-tag-bg);
+    color: var(--link-tag-text);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.tag-icon {
+    flex-shrink: 0;
+}
+
 .hero-bio {
     line-height: 1.7;
     white-space: pre-line;

@@ -96,7 +96,7 @@ VITE_API_URL=https://your-backend-url.railway.app
 
 ## Post-Deployment Checklist
 
-- [ ] Test all pages (gallery, projects, experience)
+- [ ] Test the gallery and the GitHub/Resume links
 - [ ] Verify images load correctly
 - [ ] Check dark mode toggle works
 - [ ] Test on mobile devices
