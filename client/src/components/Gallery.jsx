@@ -1,10 +1,27 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import './Gallery.css';
 
 function Gallery({ images }) {
     const [selectedImage, setSelectedImage] = useState(null);
     const [isClosing, setIsClosing] = useState(false);
+
+    const closeModal = () => {
+        setIsClosing(true);
+        setTimeout(() => {
+            setSelectedImage(null);
+            setIsClosing(false);
+        }, 300); // Match animation duration
+    };
+
+    useEffect(() => {
+        if (!selectedImage) return;
+        const onKeyDown = (e) => {
+            if (e.key === 'Escape') closeModal();
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [selectedImage]);
 
     if (!images || images.length === 0) {
         return null;
@@ -15,55 +32,29 @@ function Gallery({ images }) {
         setIsClosing(false);
     };
 
-    const closeModal = () => {
-        setIsClosing(true);
-        setTimeout(() => {
-            setSelectedImage(null);
-            setIsClosing(false);
-        }, 300); // Match animation duration
-    };
-
-    const getGridStyle = (size) => {
-        if (!size) return {};
-
-        const [cols, rows] = size.split('x').map(Number);
-        return {
-            gridColumn: `span ${cols}`,
-            gridRow: `span ${rows}`
-        };
-    };
-
     return (
         <div className="gallery">
             <div className="gallery-grid">
                 {images.map((image, index) => (
                     <div
-                        key={index}
+                        key={image.src}
                         className="gallery-item fade-in-up"
-                        style={{ ...getGridStyle(image.size), animationDelay: `${index * 0.05}s` }}
+                        style={{ animationDelay: `${index * 0.05}s` }}
                         onClick={() => openModal(image)}
                     >
-                        <img src={image.src} alt={image.title} />
+                        <img src={image.src} alt="" loading="lazy" />
                     </div>
                 ))}
             </div>
 
+            {/* Just the photo; clicking anywhere or pressing Escape closes it. */}
             {selectedImage && createPortal(
                 <div className={`modal-overlay ${isClosing ? 'closing' : ''}`} onClick={closeModal}>
-                    <div className={`modal-content ${isClosing ? 'closing' : ''}`} onClick={(e) => e.stopPropagation()}>
-                        <button className="modal-close" onClick={closeModal}>
-                            ×
-                        </button>
-                        <img
-                            src={selectedImage.src}
-                            alt={selectedImage.title}
-                            className="modal-image"
-                        />
-                        <div className="modal-description">
-                            <h3>{selectedImage.title}</h3>
-                            <p>{selectedImage.description}</p>
-                        </div>
-                    </div>
+                    <img
+                        src={selectedImage.full}
+                        alt=""
+                        className={`modal-image ${isClosing ? 'closing' : ''}`}
+                    />
                 </div>,
                 document.body
             )}

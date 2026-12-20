@@ -13,54 +13,12 @@
         "resume": "resume.pdf"
     },
     "gallery": [
-        {
-            "id": 1,
-            "src": "3.jpg",
-            "title": "Stargazers",
-            "description": "Stargazing shows you how small you are... in a good way!",
-            "size": "2x2"
-        },
-        {
-            "id": 2,
-            "src": "6.jpg",
-            "title": "Eclipse in the 6ix",
-            "description": "The CN Tower splits the eclipse nicely!",
-            "size": "1x2"
-        },
-        {
-            "id": 3,
-            "src": "7.jpg",
-            "title": "Reze",
-            "description": "Maybe in another universe :(",
-            "size": "2x3"
-        },
-        {
-            "id": 4,
-            "src": "8.jpg",
-            "title": "Lego Chrysanthemum",
-            "description": "Lego and flowers, what more?",
-            "size": "1x2"
-        },
-        {
-            "id": 5,
-            "src": "5.jpg",
-            "title": "Night Sky",
-            "description": "Clouds are random... but not always!",
-            "size": "1x1"
-        },
-        {
-            "id": 6,
-            "src": "2.jpg",
-            "title": "Resiliance and Resistance",
-            "description": "Pushing through the night.",
-            "size": "1x1"
-        },
-        {
-            "id": 7,
-            "src": "1.jpg",
-            "title": "Poha",
-            "description": "Who said I can't cook?",
-            "size": "1x1"
-        }
+        "3.jpg",
+        "6.jpg",
+        "7.jpg",
+        "8.jpg",
+        "5.jpg",
+        "2.jpg",
+        "1.jpg"
     ]
 }
