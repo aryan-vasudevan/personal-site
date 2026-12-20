@@ -10,6 +10,9 @@ const CACHE_MS = 10 * 60 * 1000;
 
 const SIZES = { thumb: 600, full: 2000 };
 
+// Natural sort, so "2.jpg" comes before "10.jpg".
+const byName = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+
 export const driveEnabled = Boolean(API_KEY && ROOT_FOLDER);
 
 let cache = { at: 0, sections: {}, thumbs: new Map() };
@@ -22,7 +25,6 @@ async function driveList(query, fields) {
         const params = new URLSearchParams({
             q: query,
             fields: `nextPageToken, files(${fields})`,
-            orderBy: 'createdTime desc',
             pageSize: '1000',
             key: API_KEY,
         });
@@ -50,8 +52,9 @@ async function refresh() {
     for (const folder of folders) {
         const images = await driveList(
             `'${folder.id}' in parents and mimeType contains 'image/' and trashed = false`,
-            'id, thumbnailLink'
+            'id, name, thumbnailLink'
         );
+        images.sort((a, b) => byName.compare(a.name, b.name));
         sections[folder.name.toLowerCase()] = images.map((img) => img.id);
         images.forEach((img) => thumbs.set(img.id, img.thumbnailLink));
     }
