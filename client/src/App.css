@@ -6,7 +6,7 @@
 }
 
 .main-content {
-    width: 1320px;
+    width: 1368px; /* 8 gallery tiles (8 × 152px + 7 × 16px gaps) plus padding */
     margin: 0 auto;
     padding: 60px 20px 0;
     flex: 1 1 auto;

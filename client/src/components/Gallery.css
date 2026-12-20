@@ -4,7 +4,8 @@
 
 .gallery-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    /* Fixed tiles the same size as the profile photo. */
+    grid-template-columns: repeat(auto-fill, 152px);
     gap: 16px;
 }
 
