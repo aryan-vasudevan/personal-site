@@ -43,6 +43,8 @@ function TagIcon({ name }) {
     );
 }
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+
 function App() {
     const [profile, setProfile] = useState(null);
     const [gallery, setGallery] = useState(null);
@@ -80,12 +82,18 @@ function App() {
         }
     }, [profile]);
 
+    // Fetch both theme icons up front so the first toggle doesn't blink.
+    useEffect(() => {
+        ['sun', 'moon'].forEach((name) => {
+            new Image().src = `${API_URL}/static/${name}.jpg`;
+        });
+    }, []);
+
     const toggleDarkMode = () => {
         setDarkMode(!darkMode);
     };
 
     useEffect(() => {
-        const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 
         fetch(`${API_URL}/api/profile`)
             .then(res => res.json())
@@ -143,7 +151,7 @@ function App() {
                     </div>
                     <button className="dark-mode-toggle" onClick={toggleDarkMode} aria-label="Toggle dark mode">
                         <img
-                            src={`${import.meta.env.VITE_API_URL || 'http://localhost:3001'}/static/${darkMode ? 'sun' : 'moon'}.jpg`}
+                            src={`${API_URL}/static/${darkMode ? 'sun' : 'moon'}.jpg`}
                             alt={darkMode ? 'Light mode' : 'Dark mode'}
                             className="dark-mode-icon"
                         />

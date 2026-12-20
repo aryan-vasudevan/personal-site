@@ -6,7 +6,7 @@
 }
 
 .main-content {
-    width: 1368px; /* 8 gallery tiles (8 × 152px + 7 × 16px gaps) plus padding */
+    width: 1298px; /* 8 gallery tiles (8 × 152px + 7 × 6px gaps) plus padding */
     margin: 0 auto;
     padding: 60px 20px 0;
     flex: 1 1 auto;
@@ -63,9 +63,13 @@
     justify-content: center;
 }
 
-.dark-mode-toggle:hover {
-    transform: scale(1.1);
-    background-color: var(--hover-bg);
+/* Hover effects only on devices with a mouse or trackpad, so taps on phones
+   don't leave buttons stuck in their hover state. */
+@media (hover: hover) {
+    .dark-mode-toggle:hover {
+        transform: scale(1.1);
+        background-color: var(--hover-bg);
+    }
 }
 
 .dark-mode-icon {
@@ -95,10 +99,12 @@
     will-change: transform;
 }
 
-.nav a:hover {
-    transform: scale(1.1);
-    opacity: 1;
-    border-color: var(--border-hover);
+@media (hover: hover) {
+    .nav a:hover {
+        transform: scale(1.1);
+        opacity: 1;
+        border-color: var(--border-hover);
+    }
 }
 
 .nav a.active {
@@ -123,7 +129,13 @@
     min-height: 0;
     display: flex;
     flex-direction: column;
-    overflow: hidden;
+}
+
+.hero-content {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
 }
 
 .section-title {
@@ -169,8 +181,10 @@
     display: inline-block;
 }
 
-.inline-tag-link:hover {
-    transform: scale(1.05);
+@media (hover: hover) {
+    .inline-tag-link:hover {
+        transform: scale(1.05);
+    }
 }
 
 /* Mobile-only: the socials sit beside the name instead of in a footer. */
@@ -195,9 +209,11 @@
     justify-content: center;
 }
 
-.social-icon:hover {
-    transform: scale(1.1);
-    opacity: 1;
+@media (hover: hover) {
+    .social-icon:hover {
+        transform: scale(1.1);
+        opacity: 1;
+    }
 }
 
 .loading {
