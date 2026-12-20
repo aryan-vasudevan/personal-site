@@ -88,8 +88,9 @@ export async function sendImage(req, res) {
 
     const px = SIZES[req.query.size] || SIZES.full;
     const link = cache.thumbs.get(id);
+    // "-rj" makes Google re-encode as JPEG, so large PNGs don't come through as-is.
     const url = link
-        ? link.replace(/=s\d+$/, `=s${px}`)
+        ? link.replace(/=s\d+$/, `=s${px}-rj`)
         : `https://drive.google.com/thumbnail?id=${id}&sz=s${px}`;
 
     const upstream = await fetch(url);
