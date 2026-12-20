@@ -3,6 +3,7 @@ import cors from 'cors';
 import path from 'path';
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
+import { driveEnabled, getSection, sendImage } from './drive.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -24,7 +25,8 @@ const profile = {
     photo: asset(content.profile.photo),
     resume: asset(content.profile.resume),
 };
-const gallery = content.gallery.map((g) => ({ ...g, src: asset(g.src) }));
+// Fallback used until Google Drive is configured (e.g. in local dev).
+const localGallery = content.gallery.map((file) => ({ src: asset(file), full: asset(file) }));
 
 app.use(cors());
 app.use(express.json());
@@ -37,8 +39,20 @@ app.get('/api/profile', (req, res) => {
     res.json(profile);
 });
 
-app.get('/api/gallery', (req, res) => {
-    res.json(gallery);
+app.get('/api/gallery', async (req, res) => {
+    res.json(driveEnabled ? await getSection('gallery', BASE_URL) : localGallery);
+});
+
+app.get('/api/art', async (req, res) => {
+    res.json(driveEnabled ? await getSection('art', BASE_URL) : []);
+});
+
+app.get('/api/image/:id', (req, res) => {
+    if (!driveEnabled) return res.sendStatus(404);
+    sendImage(req, res).catch((err) => {
+        console.error('Image proxy failed:', err.message);
+        res.sendStatus(502);
+    });
 });
 
 // Serve static files from React app in production

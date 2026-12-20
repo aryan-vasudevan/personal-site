@@ -45,7 +45,7 @@ function TagIcon({ name }) {
 
 function App() {
     const [profile, setProfile] = useState(null);
-    const [gallery, setGallery] = useState([]);
+    const [gallery, setGallery] = useState(null);
     const [assetsLoaded, setAssetsLoaded] = useState(false);
     const [spotifyTrack] = useState(() => {
         const tracks = [
@@ -95,11 +95,14 @@ function App() {
         fetch(`${API_URL}/api/gallery`)
             .then(res => res.json())
             .then(data => setGallery(data))
-            .catch(err => console.error('Error fetching gallery:', err));
+            .catch(err => {
+                console.error('Error fetching gallery:', err);
+                setGallery([]);
+            });
     }, []);
 
     useEffect(() => {
-        if (!profile || !gallery.length) return;
+        if (!profile || !gallery) return;
 
         const imagesToLoad = [
             profile.photo,

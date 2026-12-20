@@ -102,3 +102,27 @@ VITE_API_URL=https://your-backend-url.railway.app
 - [ ] Test on mobile devices
 - [ ] Verify snowflakes appear in dark mode (desktop only)
 - [ ] Test modal gallery functionality
+
+## Photos from Google Drive
+
+The gallery (and art) photos come from a public Google Drive folder, so adding
+a photo is just uploading it to Drive. New uploads show up within ~10 minutes.
+
+### One-time setup
+1. In Drive, create a folder for the site with two subfolders named `gallery`
+   and `art`. Share the parent folder as **Anyone with the link → Viewer**.
+2. Copy the parent folder's ID from its URL
+   (`drive.google.com/drive/folders/<FOLDER_ID>`).
+3. In [Google Cloud Console](https://console.cloud.google.com), create a
+   project, enable the **Google Drive API**, and create an **API key**
+   (APIs & Services → Credentials). Restrict it to the Drive API.
+4. In Railway, add the variables:
+   ```
+   GOOGLE_API_KEY=<your key>
+   DRIVE_FOLDER_ID=<folder id>
+   ```
+   For local dev, put the same two lines in `server/.env`.
+
+Photos show newest first. Any image format works, including iPhone HEIC.
+Without these variables the site falls back to the images listed in
+`server/data/content.json`.
