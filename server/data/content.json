@@ -3,84 +3,15 @@
         "name": "Aryan Vasudevan",
         "title": "Software Engineer",
         "location": "Toronto",
-        "bio": "Hey! I'm Aryan, a software engineer based in Toronto with a love for building literally EVERYTHING. I'm also studying Computer Science at the University of Waterloo. Let's play badminton sometime!",
+        "bio": "Hey! I'm Aryan, a software engineer based in Toronto with a love for software and computer vision. I'm also studying Computer Science and Astrophysics at the University of Waterloo.",
         "photo": "profile.jpg",
         "email": "vasudevan.aryan@gmail.com",
         "github": "https://github.com/aryan-vasudevan",
-        "linkedin": "https://linkedin.com/in/aryan-vasudevan"
+        "linkedin": "https://www.linkedin.com/in/aryan-vasudevan/",
+        "instagram": "https://instagram.com/aryaan_v",
+        "spotify": "https://open.spotify.com/user/jcnvfilcmbb2o1ufat2t0df41?si=30cc67df99944bb1",
+        "resume": "resume.pdf"
     },
-    "experience": [
-        {
-            "id": 1,
-            "company": "Roboflow (Y Combinator S20)",
-            "role": "Support Engineer Intern",
-            "period": "June 2026 - Aug 2026",
-            "description": "Built Linear feature requests and quality-of-life improvements for a platform serving 1M+ developers. Worked with TypeScript, Docker, and Node.js to redesign confusing self-serve pages, add search and filtering, and ship production code via GitHub Actions. Developed internal support tools, including a responsive TypeScript app mapping Roboflow's architecture to help onboard new support members. Provided assistance to individual and enterprise customers (up to $30k MRR) from user error to server-side issues while using Google Cloud Platform, Firebase, and network logs."
-        },
-        {
-            "id": 2,
-            "company": "Roboflow (Y Combinator S20)",
-            "role": "Machine Learning Intern",
-            "period": "June 2025 - Aug 2025",
-            "description": "Drove user growth initiatives through hands-on testing, content creation, and technical documentation. Authored 12+ comprehensive project guides reaching 30,000+ users. Built app templates for RF-DETR models and developed YOLOv13 notebooks with Google Colab compatibility."
-        },
-        {
-            "id": 3,
-            "company": "IgnitionHacks",
-            "role": "Director of Development",
-            "period": "Mar 2026 - Present",
-            "description": "Oversaw full-stack development of the IgnitionHacks website, and hacker portal."
-        },
-        {
-            "id": 4,
-            "company": "IgnitionHacks",
-            "role": "Judge, Organizer, Developer",
-            "period": "Jan 2025 - Mar 2026",
-            "description": "Organized and judged at one of Canada's largest recurring university hackathons with 500+ annual participants. Evaluated projects for Roboflow Computer Vision prize track and provided technical mentorship to participants."
-        },
-        
-        {
-            "id": 5,
-            "company": "BestBrains Learning Centre",
-            "role": "Coding Instructor",
-            "period": "June 2025 - Aug 2025",
-            "description": "Taught web development fundamentals including HTML, CSS, and JavaScript. Instructed Python programming concepts and introduced visual programming with Scratch to younger students."
-        }
-    ],
-    "projects": [
-        {
-            "id": 1,
-            "title": "AutoClose",
-            "technologies": ["Swift", "C++", "Xcode", "Roboflow", "ESP32"],
-            "demo": "autoclose-demo.mp4",
-            "github": "https://github.com/aryan-vasudevan/door-closer-esp32",
-            "elaboration": "I got tired of people not closing my door when I asked : /—It's an ESP32 microcontroller connected to a piston that automatically closes the door when it detects that it's open. It's using an iOS app and a CoreML vision model trained with Roboflow."
-        },
-        {
-            "id": 2,
-            "title": "LogiCraft",
-            "technologies": ["Java", "Spigot API", "Minecraft"],
-            "demo": "logicraft-demo.mp4",
-            "github": "https://github.com/aryan-vasudevan/logicraft",
-            "elaboration": "Hackathon winner! Kids love Minecraft (me too), so why not teach them coding through it? This mod is hands-on and fun, teaching bitwise operation and logics with Minecraft redstone."
-        },
-        {
-            "id": 3,
-            "title": "Eye Spy",
-            "technologies": ["Swift", "XCode", "CoreML", "Roboflow"],
-            "demo": "eyespy-demo.mp4",
-            "github": "https://github.com/aryan-vasudevan/eye-spy",
-            "elaboration": "Losing your glasses is the worst. This app uses ARKit and a CoreML model on an iOS app to help you find your glasses by scanning your surroundings with your phone's camera."
-        },
-        {
-            "id": 4,
-            "title": "DetectionSmoother",
-            "technologies": ["Roboflow", "Python"],
-            "demo": "detectionsmoother-demo.mp4",
-            "github": "https://github.com/aryan-vasudevan/detect-smooth",
-            "elaboration": "During my internship at Roboflow, I built an open-source tool for smoothing object detection results to create more polished demos and presentations."
-        }
-    ],
     "gallery": [
         {
             "id": 1,

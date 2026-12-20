@@ -19,8 +19,11 @@ const content = JSON.parse(
 
 const asset = (file) => `${BASE_URL}/static/${file}`;
 
-const profile = { ...content.profile, photo: asset(content.profile.photo) };
-const projects = content.projects.map((p) => ({ ...p, demo: asset(p.demo) }));
+const profile = {
+    ...content.profile,
+    photo: asset(content.profile.photo),
+    resume: asset(content.profile.resume),
+};
 const gallery = content.gallery.map((g) => ({ ...g, src: asset(g.src) }));
 
 app.use(cors());
@@ -32,14 +35,6 @@ app.use('/static', express.static(path.join(__dirname, 'public')));
 // API routes
 app.get('/api/profile', (req, res) => {
     res.json(profile);
-});
-
-app.get('/api/experience', (req, res) => {
-    res.json(content.experience);
-});
-
-app.get('/api/projects', (req, res) => {
-    res.json(projects);
 });
 
 app.get('/api/gallery', (req, res) => {

@@ -1,7 +1,5 @@
 import { useState, useEffect } from 'react';
 import Hero from './components/Hero';
-import Experience from './components/Experience';
-import Projects from './components/Projects';
 import './App.css';
 
 const SOCIAL_PATHS = {
@@ -28,15 +26,27 @@ function SocialIcon({ name, href }) {
     );
 }
 
+const TAG_ICONS = {
+    arrow: (
+        <>
+            <line x1="7" y1="17" x2="17" y2="7" />
+            <polyline points="7 7 17 7 17 17" />
+        </>
+    ),
+};
+
+function TagIcon({ name }) {
+    return (
+        <svg className="tag-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            {TAG_ICONS[name]}
+        </svg>
+    );
+}
+
 function App() {
     const [profile, setProfile] = useState(null);
-    const [experience, setExperience] = useState([]);
-    const [projects, setProjects] = useState([]);
     const [gallery, setGallery] = useState([]);
     const [assetsLoaded, setAssetsLoaded] = useState(false);
-    const [activeTab, setActiveTab] = useState(() => {
-        return localStorage.getItem('activeTab') || 'gallery';
-    });
     const [spotifyTrack] = useState(() => {
         const tracks = [
             'https://open.spotify.com/embed/track/58TaFP5j5i9swOf584yon2?utm_source=generator&theme=1',
@@ -58,10 +68,6 @@ function App() {
         const saved = localStorage.getItem('darkMode');
         return saved !== null ? saved === 'true' : true; // Default to dark mode
     });
-
-    useEffect(() => {
-        localStorage.setItem('activeTab', activeTab);
-    }, [activeTab]);
 
     useEffect(() => {
         localStorage.setItem('darkMode', darkMode);
@@ -86,16 +92,6 @@ function App() {
             .then(data => setProfile(data))
             .catch(err => console.error('Error fetching profile:', err));
 
-        fetch(`${API_URL}/api/experience`)
-            .then(res => res.json())
-            .then(data => setExperience(data))
-            .catch(err => console.error('Error fetching experience:', err));
-
-        fetch(`${API_URL}/api/projects`)
-            .then(res => res.json())
-            .then(data => setProjects(data))
-            .catch(err => console.error('Error fetching projects:', err));
-
         fetch(`${API_URL}/api/gallery`)
             .then(res => res.json())
             .then(data => setGallery(data))
@@ -103,12 +99,11 @@ function App() {
     }, []);
 
     useEffect(() => {
-        if (!profile || !gallery.length || !projects.length) return;
+        if (!profile || !gallery.length) return;
 
         const imagesToLoad = [
             profile.photo,
-            ...gallery.map(img => img.src),
-            ...projects.map(p => p.demo).filter(demo => demo && !demo.endsWith('.mp4'))
+            ...gallery.map(img => img.src)
         ];
 
         const imagePromises = imagesToLoad.map(src => {
@@ -123,62 +118,11 @@ function App() {
         Promise.all(imagePromises).then(() => {
             setAssetsLoaded(true);
         });
-    }, [profile, gallery, projects]);
+    }, [profile, gallery]);
 
     if (!profile || !assetsLoaded) {
         return <div className="loading">Loading...</div>;
     }
-
-    const renderBio = (text) => {
-        const wordsToHighlight = {
-            'Toronto': null,
-            'Computer Science': null,
-            'University of Waterloo': null,
-        };
-
-        const pattern = new RegExp(`(${Object.keys(wordsToHighlight).join('|')})`, 'gi');
-        const parts = text.split(pattern);
-
-        return parts.map((part, index) => {
-            const matchedWord = Object.keys(wordsToHighlight).find(
-                word => part.toLowerCase() === word.toLowerCase()
-            );
-
-            if (matchedWord) {
-                const href = wordsToHighlight[matchedWord];
-
-                if (href) {
-                    return (
-                        <a
-                            key={index}
-                            href={href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="tag inline-tag inline-tag-link"
-                        >
-                            {part}
-                        </a>
-                    );
-                } else {
-                    return <span key={index} className="tag inline-tag">{part}</span>;
-                }
-            }
-            return <span key={index}>{part}</span>;
-        });
-    };
-
-    const renderContent = () => {
-        switch (activeTab) {
-            case 'gallery':
-                return <Hero gallery={gallery} />;
-            case 'experience':
-                return <Experience experience={experience} />;
-            case 'projects':
-                return <Projects projects={projects} />;
-            default:
-                return <Hero gallery={gallery} />;
-        }
-    };
 
     return (
         <div className="app">
@@ -186,9 +130,9 @@ function App() {
                 <div className="header-with-toggle fade-in-up" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', marginBottom: '24px' }}>
                     <h1 className="name" style={{ margin: 0 }}>{profile.name}</h1>
                     <div className="header-socials">
-                        <SocialIcon name="instagram" href="https://instagram.com/aryaan_v" />
-                        <SocialIcon name="linkedin" href="https://www.linkedin.com/in/aryan-vasudevan/" />
-                        <SocialIcon name="email" href="mailto:vasudevan.aryan@gmail.com" />
+                        <SocialIcon name="instagram" href={profile.instagram} />
+                        <SocialIcon name="linkedin" href={profile.linkedin} />
+                        <SocialIcon name="email" href={`mailto:${profile.email}`} />
                     </div>
                     <button className="dark-mode-toggle" onClick={toggleDarkMode} aria-label="Toggle dark mode">
                         <img
@@ -214,40 +158,30 @@ function App() {
                         title="Spotify Playlist"
                     ></iframe>
                 </div>
-                <p className="hero-bio fade-in-up" style={{ width: '100%' }}>{renderBio(profile.bio)}</p>
+                <p className="hero-bio fade-in-up" style={{ width: '100%' }}>{profile.bio}</p>
                 {/* <hr className="content-divider fade-in-up" style={{ marginTop: '36px', marginBottom: '36px' }} /> */}
                 <nav className="nav fade-in-up" style={{ marginBottom: '12px', width: '100%' }}>
-                    <a
-                        href="#gallery"
-                        className={activeTab === 'gallery' ? 'tag active' : 'tag'}
-                        onClick={(e) => { e.preventDefault(); setActiveTab('gallery'); }}
-                    >
+                    <a href="#gallery" className="tag active" onClick={(e) => e.preventDefault()}>
                         Gallery
                     </a>
-                    <a
-                        href="#projects"
-                        className={activeTab === 'projects' ? 'tag active' : 'tag'}
-                        onClick={(e) => { e.preventDefault(); setActiveTab('projects'); }}
-                    >
-                        Projects
+                    <a href={profile.github} className="tag tag-external" target="_blank" rel="noopener noreferrer">
+                        GitHub
+                        <TagIcon name="arrow" />
                     </a>
-                    <a
-                        href="#experience"
-                        className={activeTab === 'experience' ? 'tag active' : 'tag'}
-                        onClick={(e) => { e.preventDefault(); setActiveTab('experience'); }}
-                    >
-                        Experience
+                    <a href={profile.resume} className="tag tag-external" target="_blank" rel="noopener noreferrer">
+                        Resume
+                        <TagIcon name="arrow" />
                     </a>
                 </nav>
-                <div key={activeTab} className="content-area fade-in-up">
-                    {renderContent()}
+                <div className="content-area fade-in-up">
+                    <Hero gallery={gallery} />
                 </div>
                 <footer className="social-footer fade-in-up">
                     <SocialIcon name="github" href={profile.github} />
-                    <SocialIcon name="instagram" href="https://instagram.com/aryaan_v" />
-                    <SocialIcon name="spotify" href="https://open.spotify.com/user/jcnvfilcmbb2o1ufat2t0df41?si=30cc67df99944bb1" />
-                    <SocialIcon name="linkedin" href="https://www.linkedin.com/in/aryan-vasudevan/" />
-                    <SocialIcon name="email" href="mailto:vasudevan.aryan@gmail.com" />
+                    <SocialIcon name="instagram" href={profile.instagram} />
+                    <SocialIcon name="spotify" href={profile.spotify} />
+                    <SocialIcon name="linkedin" href={profile.linkedin} />
+                    <SocialIcon name="email" href={`mailto:${profile.email}`} />
                 </footer>
             </main>
         </div>
