@@ -214,9 +214,29 @@
     justify-content: center;
     align-items: center;
     min-height: 100vh;
-    font-size: 18px;
-    color: var(--text-secondary);
-    transition: color 0.3s ease;
+}
+
+/* Grey ring spinner. It waits a beat before fading in, so fast loads don't flash it. */
+.spinner {
+    width: 32px;
+    height: 32px;
+    border: 3px solid var(--border-color);
+    border-top-color: var(--text-secondary);
+    border-radius: 50%;
+    opacity: 0;
+    animation: spin 0.8s linear infinite, spinnerIn 0.3s ease-out 0.2s forwards;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes spinnerIn {
+    to {
+        opacity: 1;
+    }
 }
 
 @media (max-width: 768px) {

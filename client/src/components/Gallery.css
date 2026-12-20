@@ -114,11 +114,20 @@
     max-height: 90vh;
     object-fit: contain;
     border-radius: 12px;
-    animation: slideUp 0.3s ease-out;
+    opacity: 0;
 }
 
-.modal-image.closing {
-    animation: slideDown 0.3s ease-out;
+.modal-image.loaded {
+    animation: slideUp 0.3s ease-out forwards;
+}
+
+.modal-image.loaded.closing {
+    animation: slideDown 0.3s ease-out forwards;
+}
+
+/* Sits in the middle of the overlay until the photo is ready. */
+.modal-spinner {
+    position: absolute;
 }
 
 @media (max-width: 768px) {

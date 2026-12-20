@@ -124,7 +124,11 @@ function App() {
     }, [profile, gallery]);
 
     if (!profile || !assetsLoaded) {
-        return <div className="loading">Loading...</div>;
+        return (
+            <div className="loading" role="status" aria-label="Loading">
+                <div className="spinner" />
+            </div>
+        );
     }
 
     return (

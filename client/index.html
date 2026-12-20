@@ -5,6 +5,14 @@
     <link rel="icon" type="image/jpeg" href="/favicon.jpg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>aryan v</title>
+    <script>
+      // Apply the saved theme before first paint so the loading screen matches.
+      try {
+        document.documentElement.setAttribute('data-theme', localStorage.getItem('darkMode') === 'false' ? 'light' : 'dark');
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
