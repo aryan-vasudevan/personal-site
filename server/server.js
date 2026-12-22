@@ -38,8 +38,8 @@ app.get('/api/profile', (req, res) => {
     res.json(profile);
 });
 
-app.get('/api/gallery', async (req, res) => {
-    res.json(driveEnabled ? await getSection('gallery', BASE_URL) : []);
+app.get('/api/photos', async (req, res) => {
+    res.json(driveEnabled ? await getSection('photos', BASE_URL) : []);
 });
 
 // A random song from the playlist on every request, falling back to the

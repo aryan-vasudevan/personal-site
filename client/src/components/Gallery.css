@@ -1,13 +1,50 @@
-/* Scrolls once there are more rows than fit. The 10px padding (offset by
-   negative margins so tiles stay aligned) leaves room for the hover grow,
-   plus 4px on the right for the scrollbar so 8 columns still fit. */
+/* The frame holds the scroller plus the top/bottom fades, which stay put
+   while the photos scroll under them. The 10px padding (offset by negative
+   margins so tiles stay aligned) leaves room for the hover grow, plus 4px on
+   the right for the scrollbar so 8 columns still fit. */
+.gallery-frame {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    margin: -10px 0 0 -10px;
+    width: calc(100% + 24px);
+}
+
 .gallery {
     flex: 1 1 auto;
     min-height: 0;
     overflow-y: auto;
     padding: 10px;
-    margin: -10px 0 0 -10px;
-    width: calc(100% + 24px);
+}
+
+.gallery-frame::before,
+.gallery-frame::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 4px; /* leave the scrollbar uncovered */
+    height: 36px;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.gallery-frame::before {
+    top: 0;
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--bg-color) 90%, transparent), transparent);
+}
+
+.gallery-frame::after {
+    bottom: 0;
+    background: linear-gradient(to top, color-mix(in srgb, var(--bg-color) 90%, transparent), transparent);
+}
+
+.gallery-frame.fade-top::before,
+.gallery-frame.fade-bottom::after {
+    opacity: 1;
 }
 
 .gallery-grid {
@@ -15,6 +52,11 @@
     /* Fixed tiles the same size as the profile photo. */
     grid-template-columns: repeat(auto-fill, var(--photo-size));
     gap: 6px;
+}
+
+/* Art tiles keep the photo width but are 1.4x as tall, for vertical drawings. */
+.tall .gallery-item {
+    height: calc(var(--photo-size) * 1.4);
 }
 
 .gallery-item {
@@ -132,12 +174,20 @@
 }
 
 @media (max-width: 768px) {
-    /* Phones scroll the whole page, so no inner scroller. */
+    /* Phones scroll the whole page, so no inner scroller or fades. */
+    .gallery-frame {
+        margin: 0;
+        width: 100%;
+    }
+
     .gallery {
         overflow: visible;
         padding: 0;
-        margin: 0;
-        width: 100%;
+    }
+
+    .gallery-frame::before,
+    .gallery-frame::after {
+        display: none;
     }
 
     .gallery-grid {
@@ -150,6 +200,11 @@
         width: 100%;
         height: auto;
         aspect-ratio: 1;
+    }
+
+    .tall .gallery-item {
+        height: auto;
+        aspect-ratio: 1 / 1.4;
     }
 
     .modal-overlay {

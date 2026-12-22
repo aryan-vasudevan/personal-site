@@ -96,7 +96,7 @@ VITE_API_URL=https://your-backend-url.railway.app
 
 ## Post-Deployment Checklist
 
-- [ ] Test the gallery and the GitHub/Resume links
+- [ ] Test the Art and Photos tabs and the GitHub/Resume links
 - [ ] Verify images load correctly
 - [ ] Check dark mode toggle works
 - [ ] Test on mobile devices
@@ -105,11 +105,11 @@ VITE_API_URL=https://your-backend-url.railway.app
 
 ## Photos from Google Drive
 
-The gallery (and art) photos come from a public Google Drive folder, so adding
-a photo is just uploading it to Drive. New uploads show up within ~10 minutes.
+The Photos and Art tabs come from a public Google Drive folder, so adding
+a photo or drawing is just uploading it to Drive. New uploads show up within ~10 minutes.
 
 ### One-time setup
-1. In Drive, create a folder for the site with two subfolders named `gallery`
+1. In Drive, create a folder for the site with two subfolders named `photos`
    and `art`. Share the parent folder as **Anyone with the link → Viewer**.
 2. Copy the parent folder's ID from its URL
    (`drive.google.com/drive/folders/<FOLDER_ID>`).
@@ -124,7 +124,7 @@ a photo is just uploading it to Drive. New uploads show up within ~10 minutes.
    For local dev, put the same two lines in `server/.env`.
 
 Photos are ordered by filename (1, 2, … 10), so number them to set the order. Any image format works, including iPhone HEIC.
-Without these variables the gallery is empty.
+Without these variables the Photos and Art tabs are empty.
 
 ## Spotify player from a playlist
 

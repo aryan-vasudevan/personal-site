@@ -1,11 +1,35 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import './Gallery.css';
 
-function Gallery({ images }) {
+function Gallery({ images, tall }) {
     const [selectedImage, setSelectedImage] = useState(null);
     const [isClosing, setIsClosing] = useState(false);
     const [fullLoaded, setFullLoaded] = useState(false);
+    const [fades, setFades] = useState({ top: false, bottom: false });
+    const scrollerRef = useRef(null);
+
+    // Fade the top/bottom edge of the scroller only while there are photos
+    // scrolled out of view on that side.
+    const updateFades = () => {
+        const el = scrollerRef.current;
+        if (!el) return;
+        const top = el.scrollTop > 1;
+        const bottom = el.scrollTop + el.clientHeight < el.scrollHeight - 1;
+        setFades((prev) => (prev.top === top && prev.bottom === bottom ? prev : { top, bottom }));
+    };
+
+    // Re-check when the scroller or its contents change size (window resize,
+    // photos loading in).
+    useEffect(() => {
+        const el = scrollerRef.current;
+        if (!el) return;
+        const observer = new ResizeObserver(updateFades);
+        observer.observe(el);
+        observer.observe(el.firstElementChild);
+        updateFades();
+        return () => observer.disconnect();
+    }, [images]);
 
     // Once the page is idle, warm the browser cache with the full-size images
     // one at a time, so opening any photo is instant. Skipped on data saver.
@@ -61,18 +85,20 @@ function Gallery({ images }) {
     };
 
     return (
-        <div className="gallery">
-            <div className="gallery-grid">
-                {images.map((image, index) => (
-                    <div
-                        key={image.src}
-                        className="photo-frame gallery-item fade-in-up"
-                        style={{ animationDelay: `${index * 0.05}s` }}
-                        onClick={() => openModal(image)}
-                    >
-                        <img src={image.src} alt="" loading="lazy" />
-                    </div>
-                ))}
+        <div className={`gallery-frame${tall ? ' tall' : ''}${fades.top ? ' fade-top' : ''}${fades.bottom ? ' fade-bottom' : ''}`}>
+            <div className="gallery" ref={scrollerRef} onScroll={updateFades}>
+                <div className="gallery-grid">
+                    {images.map((image, index) => (
+                        <div
+                            key={image.src}
+                            className="photo-frame gallery-item fade-in-up"
+                            style={{ animationDelay: `${index * 0.05}s` }}
+                            onClick={() => openModal(image)}
+                        >
+                            <img src={image.src} alt="" loading="lazy" />
+                        </div>
+                    ))}
+                </div>
             </div>
 
             {/* Just the photo; clicking anywhere or pressing Escape closes it.

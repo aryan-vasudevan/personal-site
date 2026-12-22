@@ -48,35 +48,16 @@ const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 function App() {
     const [profile, setProfile] = useState(null);
     const [gallery, setGallery] = useState(null);
+    const [art, setArt] = useState(null);
+    const [activeTab, setActiveTab] = useState('art');
     const [assetsLoaded, setAssetsLoaded] = useState(false);
     const [spotifyReady, setSpotifyReady] = useState(false);
     const [songId, setSongId] = useState(null);
-    const [darkMode, setDarkMode] = useState(() => {
-        const saved = localStorage.getItem('darkMode');
-        return saved !== null ? saved === 'true' : true; // Default to dark mode
-    });
-
-    useEffect(() => {
-        localStorage.setItem('darkMode', darkMode);
-        document.documentElement.setAttribute('data-theme', darkMode ? 'dark' : 'light');
-    }, [darkMode]);
-
     useEffect(() => {
         if (profile?.photo) {
             document.documentElement.style.setProperty('--profile-photo-url', `url(${profile.photo})`);
         }
-    }, [profile]);
-
-    // Fetch both theme icons up front so the first toggle doesn't blink.
-    useEffect(() => {
-        ['sun', 'moon'].forEach((name) => {
-            new Image().src = `${API_URL}/static/${name}.jpg`;
-        });
-    }, []);
-
-    const toggleDarkMode = () => {
-        setDarkMode(!darkMode);
-    };
+    }, [profile, art]);
 
     useEffect(() => {
 
@@ -90,21 +71,30 @@ function App() {
             .then(data => setSongId(data.id))
             .catch(err => console.error('Error fetching song:', err));
 
-        fetch(`${API_URL}/api/gallery`)
+        fetch(`${API_URL}/api/art`)
+            .then(res => res.json())
+            .then(data => setArt(data))
+            .catch(err => {
+                console.error('Error fetching art:', err);
+                setArt([]);
+            });
+
+        fetch(`${API_URL}/api/photos`)
             .then(res => res.json())
             .then(data => setGallery(data))
             .catch(err => {
-                console.error('Error fetching gallery:', err);
+                console.error('Error fetching photos:', err);
                 setGallery([]);
             });
     }, []);
 
     useEffect(() => {
-        if (!profile || !gallery) return;
+        if (!profile || !art) return;
 
+        // Wait for the tab shown on load (Art); Photos load when opened.
         const imagesToLoad = [
             profile.photo,
-            ...gallery.map(img => img.src)
+            ...art.map(img => img.src)
         ];
 
         const imagePromises = imagesToLoad.map(src => {
@@ -119,7 +109,7 @@ function App() {
         Promise.all(imagePromises).then(() => {
             setAssetsLoaded(true);
         });
-    }, [profile, gallery]);
+    }, [profile]);
 
     if (!profile) {
         return (
@@ -143,22 +133,15 @@ function App() {
             )}
             <div className={`app${revealed ? '' : ' app-pending'}`}>
                 <main className="main-content">
-                    <div className="header-with-toggle fade-in-up" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', marginBottom: '24px' }}>
+                    <div className="header-row fade-in-up" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', marginBottom: '24px' }}>
                         <h1 className="name" style={{ margin: 0 }}>{profile.name}</h1>
                         <div className="header-socials">
                             <SocialIcon name="instagram" href={profile.instagram} />
                             <SocialIcon name="linkedin" href={profile.linkedin} />
                             <SocialIcon name="email" href={`mailto:${profile.email}`} />
                         </div>
-                        <button className="dark-mode-toggle" onClick={toggleDarkMode} aria-label="Toggle dark mode">
-                            <img
-                                src={`${API_URL}/static/${darkMode ? 'sun' : 'moon'}.jpg`}
-                                alt={darkMode ? 'Light mode' : 'Dark mode'}
-                                className="dark-mode-icon"
-                            />
-                        </button>
                     </div>
-                    <div className="fade-in-up profile-spotify-container" style={{ display: 'flex', gap: '32px', alignItems: 'flex-start', marginBottom: '32px', width: '100%' }}>
+                    <div className="fade-in-up profile-spotify-container" style={{ display: 'flex', gap: '16px', alignItems: 'flex-start', marginBottom: '32px', width: '100%' }}>
                         <img
                             src={profile.photo}
                             alt={profile.name}
@@ -175,12 +158,16 @@ function App() {
                             ></iframe>}
                         </div>
                     </div>
-                    <p className="hero-bio fade-in-up" style={{ width: '100%' }}>{profile.bio}</p>
+                    <div className="hero-bio fade-in-up" style={{ width: '100%' }}>
+                        {[].concat(profile.bio).map((text) => <p key={text}>{text}</p>)}
+                        {profile.current?.length > 0 && (
+                            <div className="current-box">
+                                {profile.current.map((text) => <p key={text}>{text}</p>)}
+                            </div>
+                        )}
+                    </div>
                     {/* <hr className="content-divider fade-in-up" style={{ marginTop: '36px', marginBottom: '36px' }} /> */}
                     <nav className="nav fade-in-up" style={{ marginBottom: '12px', width: '100%' }}>
-                        <a href="#gallery" className="tag active" onClick={(e) => e.preventDefault()}>
-                            Gallery
-                        </a>
                         <a href={profile.github} className="tag tag-external" target="_blank" rel="noopener noreferrer">
                             GitHub
                             <TagIcon name="arrow" />
@@ -189,9 +176,23 @@ function App() {
                             Resume
                             <TagIcon name="arrow" />
                         </a>
+                        <a
+                            href="#art"
+                            className={activeTab === 'art' ? 'tag active' : 'tag'}
+                            onClick={(e) => { e.preventDefault(); setActiveTab('art'); }}
+                        >
+                            Art
+                        </a>
+                        <a
+                            href="#photos"
+                            className={activeTab === 'photos' ? 'tag active' : 'tag'}
+                            onClick={(e) => { e.preventDefault(); setActiveTab('photos'); }}
+                        >
+                            Photos
+                        </a>
                     </nav>
-                    <div className="content-area fade-in-up">
-                        <Hero gallery={gallery} />
+                    <div key={activeTab} className="content-area fade-in-up">
+                        <Hero gallery={activeTab === 'art' ? art : gallery} tall={activeTab === 'art'} />
                     </div>
                     <footer className="social-footer fade-in-up">
                         <SocialIcon name="github" href={profile.github} />

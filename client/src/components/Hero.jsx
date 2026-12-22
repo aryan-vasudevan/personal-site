@@ -1,9 +1,9 @@
 import Gallery from './Gallery';
 
-function Hero({ gallery }) {
+function Hero({ gallery, tall }) {
     return (
         <div className="hero-content">
-            <Gallery images={gallery} />
+            <Gallery images={gallery} tall={tall} />
         </div>
     );
 }

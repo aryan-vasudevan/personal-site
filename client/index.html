@@ -9,14 +9,6 @@
     <link rel="preconnect" href="https://open.spotify.com" />
     <link rel="preconnect" href="https://embed-cdn.spotifycdn.com" />
     <link rel="preconnect" href="https://image-cdn-fa.spotifycdn.com" />
-    <script>
-      // Apply the saved theme before first paint so the loading screen matches.
-      try {
-        document.documentElement.setAttribute('data-theme', localStorage.getItem('darkMode') === 'false' ? 'light' : 'dark');
-      } catch (e) {
-        document.documentElement.setAttribute('data-theme', 'dark');
-      }
-    </script>
   </head>
   <body>
     <div id="root"></div>
