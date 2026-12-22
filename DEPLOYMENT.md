@@ -125,3 +125,22 @@ a photo is just uploading it to Drive. New uploads show up within ~10 minutes.
 
 Photos are ordered by filename (1, 2, … 10), so number them to set the order. Any image format works, including iPhone HEIC.
 Without these variables the gallery is empty.
+
+## Spotify player from a playlist
+
+Each page load plays a random song from a public Spotify playlist.
+
+1. At [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard),
+   create an app (any name; redirect URI `http://127.0.0.1:3001/callback`;
+   tick **Web API**). Copy the **Client ID** and **Client Secret** from Settings.
+2. Make the playlist public and copy its ID from the share link
+   (`open.spotify.com/playlist/<PLAYLIST_ID>?si=...`).
+3. In Railway (and `server/.env` for local dev), set:
+   ```
+   SPOTIFY_CLIENT_ID=...
+   SPOTIFY_CLIENT_SECRET=...
+   SPOTIFY_PLAYLIST_ID=...
+   ```
+
+The playlist is re-read hourly. Without these variables the player picks from
+`spotifyFallback` in `server/data/content.json`.

@@ -223,6 +223,23 @@
     min-height: 100vh;
 }
 
+/* Covers the page while it renders hidden underneath (see App.jsx). */
+.loading-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    background-color: var(--bg-color);
+}
+
+/* Hidden until ready; entrance animations wait so they play on reveal. */
+.app-pending {
+    visibility: hidden;
+}
+
+.app-pending * {
+    animation-play-state: paused !important;
+}
+
 /* Grey ring spinner. It waits a beat before fading in, so fast loads don't flash it. */
 .spinner {
     width: 32px;

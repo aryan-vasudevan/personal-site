@@ -45,27 +45,15 @@ function TagIcon({ name }) {
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 
+// Matches the CSS breakpoint where the Spotify player is hidden.
+const isMobile = window.matchMedia('(max-width: 768px)').matches;
+
 function App() {
     const [profile, setProfile] = useState(null);
     const [gallery, setGallery] = useState(null);
     const [assetsLoaded, setAssetsLoaded] = useState(false);
-    const [spotifyTrack] = useState(() => {
-        const tracks = [
-            'https://open.spotify.com/embed/track/58TaFP5j5i9swOf584yon2?utm_source=generator&theme=1',
-            'https://open.spotify.com/embed/track/2cYqizR4lgvp4Qu6IQ3qGN?utm_source=generator&theme=1',
-            'https://open.spotify.com/embed/track/1cZlBZwnwGPtYeRIeQcoFh?utm_source=generator&theme=1',
-            'https://open.spotify.com/embed/track/3KkXRkHbMCARz0aVfEt68P?utm_source=generator&theme=1',
-            'https://open.spotify.com/embed/track/4JRe23RYB0fN3rkYj1Uqm2?utm_source=generator&theme=1',
-            'https://open.spotify.com/embed/track/4kfeRwpq5KUaqTkgi4TbDF?utm_source=generator&theme=1',
-            'https://open.spotify.com/embed/track/7hxHWCCAIIxFLCzvDgnQHX?utm_source=generator&theme=1',
-            'https://open.spotify.com/embed/track/4y5tKWeAUcaFE6O8Fa8XsY?utm_source=generator&theme=1',
-            'https://open.spotify.com/embed/track/7AbLGIOzFkx6jHq5en5xiH?utm_source=generator&theme=1',
-            'https://open.spotify.com/embed/track/58AGoOGbwsQMhBbH0eFLRR?utm_source=generator&theme=1',
-            'https://open.spotify.com/embed/track/3xKsf9qdS1CyvXSMEid6g8?utm_source=generator&theme=1',
-            'https://open.spotify.com/embed/track/7MXVkk9YMctZqd1Srtv4MB?utm_source=generator&theme=1',
-        ];
-        return tracks[Math.floor(Math.random() * tracks.length)];
-    });
+    const [spotifyReady, setSpotifyReady] = useState(false);
+    const [songId, setSongId] = useState(null);
     const [darkMode, setDarkMode] = useState(() => {
         const saved = localStorage.getItem('darkMode');
         return saved !== null ? saved === 'true' : true; // Default to dark mode
@@ -100,6 +88,11 @@ function App() {
             .then(data => setProfile(data))
             .catch(err => console.error('Error fetching profile:', err));
 
+        fetch(`${API_URL}/api/song`)
+            .then(res => res.json())
+            .then(data => setSongId(data.id))
+            .catch(err => console.error('Error fetching song:', err));
+
         fetch(`${API_URL}/api/gallery`)
             .then(res => res.json())
             .then(data => setGallery(data))
@@ -108,6 +101,13 @@ function App() {
                 setGallery([]);
             });
     }, []);
+
+    // Don't let a slow or blocked Spotify embed hold the page hostage.
+    useEffect(() => {
+        if (!profile) return;
+        const timer = setTimeout(() => setSpotifyReady(true), 5000);
+        return () => clearTimeout(timer);
+    }, [profile]);
 
     useEffect(() => {
         if (!profile || !gallery) return;
@@ -131,7 +131,7 @@ function App() {
         });
     }, [profile, gallery]);
 
-    if (!profile || !assetsLoaded) {
+    if (!profile) {
         return (
             <div className="loading" role="status" aria-label="Loading">
                 <div className="spinner" />
@@ -139,67 +139,80 @@ function App() {
         );
     }
 
+    // The page is rendered (hidden) as soon as the profile arrives, so the
+    // Spotify player loads alongside the gallery thumbnails. It's revealed once
+    // both are ready, or after a 5s cap in case Spotify is slow or blocked.
+    // Phones don't show the player, so they don't wait for it.
+    const revealed = assetsLoaded && (spotifyReady || isMobile);
+
     return (
-        <div className="app">
-            <main className="main-content">
-                <div className="header-with-toggle fade-in-up" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', marginBottom: '24px' }}>
-                    <h1 className="name" style={{ margin: 0 }}>{profile.name}</h1>
-                    <div className="header-socials">
+        <>
+            {!revealed && (
+                <div className="loading loading-overlay" role="status" aria-label="Loading">
+                    <div className="spinner" />
+                </div>
+            )}
+            <div className={`app${revealed ? '' : ' app-pending'}`}>
+                <main className="main-content">
+                    <div className="header-with-toggle fade-in-up" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', marginBottom: '24px' }}>
+                        <h1 className="name" style={{ margin: 0 }}>{profile.name}</h1>
+                        <div className="header-socials">
+                            <SocialIcon name="instagram" href={profile.instagram} />
+                            <SocialIcon name="linkedin" href={profile.linkedin} />
+                            <SocialIcon name="email" href={`mailto:${profile.email}`} />
+                        </div>
+                        <button className="dark-mode-toggle" onClick={toggleDarkMode} aria-label="Toggle dark mode">
+                            <img
+                                src={`${API_URL}/static/${darkMode ? 'sun' : 'moon'}.jpg`}
+                                alt={darkMode ? 'Light mode' : 'Dark mode'}
+                                className="dark-mode-icon"
+                            />
+                        </button>
+                    </div>
+                    <div className="fade-in-up profile-spotify-container" style={{ display: 'flex', gap: '32px', alignItems: 'flex-start', marginBottom: '32px', width: '100%' }}>
+                        <img
+                            src={profile.photo}
+                            alt={profile.name}
+                            className="photo-frame profile-photo-large"
+                        />
+                        {songId && <iframe
+                            className="spotify-embed"
+                            style={{ borderRadius: '12px', border: 0, flex: 1, height: '160px' }}
+                            src={`https://open.spotify.com/embed/track/${songId}?utm_source=generator&theme=1`}
+                            allowFullScreen=""
+                            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                            onLoad={() => setSpotifyReady(true)}
+                            title="Spotify Playlist"
+                        ></iframe>}
+                    </div>
+                    <p className="hero-bio fade-in-up" style={{ width: '100%' }}>{profile.bio}</p>
+                    {/* <hr className="content-divider fade-in-up" style={{ marginTop: '36px', marginBottom: '36px' }} /> */}
+                    <nav className="nav fade-in-up" style={{ marginBottom: '12px', width: '100%' }}>
+                        <a href="#gallery" className="tag active" onClick={(e) => e.preventDefault()}>
+                            Gallery
+                        </a>
+                        <a href={profile.github} className="tag tag-external" target="_blank" rel="noopener noreferrer">
+                            GitHub
+                            <TagIcon name="arrow" />
+                        </a>
+                        <a href={profile.resume} className="tag tag-external" target="_blank" rel="noopener noreferrer">
+                            Resume
+                            <TagIcon name="arrow" />
+                        </a>
+                    </nav>
+                    <div className="content-area fade-in-up">
+                        <Hero gallery={gallery} />
+                    </div>
+                    <footer className="social-footer fade-in-up">
+                        <SocialIcon name="github" href={profile.github} />
                         <SocialIcon name="instagram" href={profile.instagram} />
+                        <SocialIcon name="spotify" href={profile.spotify} />
                         <SocialIcon name="linkedin" href={profile.linkedin} />
                         <SocialIcon name="email" href={`mailto:${profile.email}`} />
-                    </div>
-                    <button className="dark-mode-toggle" onClick={toggleDarkMode} aria-label="Toggle dark mode">
-                        <img
-                            src={`${API_URL}/static/${darkMode ? 'sun' : 'moon'}.jpg`}
-                            alt={darkMode ? 'Light mode' : 'Dark mode'}
-                            className="dark-mode-icon"
-                        />
-                    </button>
-                </div>
-                <div className="fade-in-up profile-spotify-container" style={{ display: 'flex', gap: '32px', alignItems: 'flex-start', marginBottom: '32px', width: '100%' }}>
-                    <img
-                        src={profile.photo}
-                        alt={profile.name}
-                        className="photo-frame profile-photo-large"
-                    />
-                    <iframe
-                        className="spotify-embed"
-                        style={{ borderRadius: '12px', border: 0, flex: 1, height: '160px' }}
-                        src={spotifyTrack}
-                        allowFullScreen=""
-                        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-                        loading="lazy"
-                        title="Spotify Playlist"
-                    ></iframe>
-                </div>
-                <p className="hero-bio fade-in-up" style={{ width: '100%' }}>{profile.bio}</p>
-                {/* <hr className="content-divider fade-in-up" style={{ marginTop: '36px', marginBottom: '36px' }} /> */}
-                <nav className="nav fade-in-up" style={{ marginBottom: '12px', width: '100%' }}>
-                    <a href="#gallery" className="tag active" onClick={(e) => e.preventDefault()}>
-                        Gallery
-                    </a>
-                    <a href={profile.github} className="tag tag-external" target="_blank" rel="noopener noreferrer">
-                        GitHub
-                        <TagIcon name="arrow" />
-                    </a>
-                    <a href={profile.resume} className="tag tag-external" target="_blank" rel="noopener noreferrer">
-                        Resume
-                        <TagIcon name="arrow" />
-                    </a>
-                </nav>
-                <div className="content-area fade-in-up">
-                    <Hero gallery={gallery} />
-                </div>
-                <footer className="social-footer fade-in-up">
-                    <SocialIcon name="github" href={profile.github} />
-                    <SocialIcon name="instagram" href={profile.instagram} />
-                    <SocialIcon name="spotify" href={profile.spotify} />
-                    <SocialIcon name="linkedin" href={profile.linkedin} />
-                    <SocialIcon name="email" href={`mailto:${profile.email}`} />
-                </footer>
-            </main>
-        </div>
+                    </footer>
+                </main>
+            </div>
+        </>
     );
 }
 

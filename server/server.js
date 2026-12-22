@@ -4,6 +4,7 @@ import path from 'path';
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { driveEnabled, getSection, sendImage } from './drive.js';
+import { spotifyEnabled, getRandomTrackId } from './spotify.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -39,6 +40,16 @@ app.get('/api/profile', (req, res) => {
 
 app.get('/api/gallery', async (req, res) => {
     res.json(driveEnabled ? await getSection('gallery', BASE_URL) : []);
+});
+
+// A random song from the playlist on every request, falling back to the
+// songs listed in content.json until Spotify is configured or if it fails.
+app.get('/api/song', async (req, res) => {
+    const fallback = content.spotifyFallback;
+    const id = (spotifyEnabled && await getRandomTrackId())
+        || fallback[Math.floor(Math.random() * fallback.length)];
+    res.set('Cache-Control', 'no-store');
+    res.json({ id });
 });
 
 app.get('/api/art', async (req, res) => {
