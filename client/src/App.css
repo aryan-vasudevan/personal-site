@@ -223,6 +223,38 @@
     min-height: 100vh;
 }
 
+/* Reserves the player's spot with a rounded placeholder, so the Spotify
+   embed can fade in over it whenever it finishes loading. */
+.spotify-slot {
+    position: relative;
+    flex: 1;
+    height: 152px; /* the height Spotify's compact player draws */
+    border-radius: 12px;
+    background-color: var(--tag-bg);
+    overflow: hidden;
+    transition: background-color 0.3s ease;
+}
+
+.spotify-embed {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: 12px;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+}
+
+.spotify-embed.loaded {
+    opacity: 1;
+}
+
+/* Once the player is in, drop the placeholder fill so nothing shows around it. */
+.spotify-slot:has(.spotify-embed.loaded) {
+    background-color: transparent;
+}
+
 /* Covers the page while it renders hidden underneath (see App.jsx). */
 .loading-overlay {
     position: fixed;

@@ -45,9 +45,6 @@ function TagIcon({ name }) {
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 
-// Matches the CSS breakpoint where the Spotify player is hidden.
-const isMobile = window.matchMedia('(max-width: 768px)').matches;
-
 function App() {
     const [profile, setProfile] = useState(null);
     const [gallery, setGallery] = useState(null);
@@ -102,13 +99,6 @@ function App() {
             });
     }, []);
 
-    // Don't let a slow or blocked Spotify embed hold the page hostage.
-    useEffect(() => {
-        if (!profile) return;
-        const timer = setTimeout(() => setSpotifyReady(true), 5000);
-        return () => clearTimeout(timer);
-    }, [profile]);
-
     useEffect(() => {
         if (!profile || !gallery) return;
 
@@ -140,10 +130,9 @@ function App() {
     }
 
     // The page is rendered (hidden) as soon as the profile arrives, so the
-    // Spotify player loads alongside the gallery thumbnails. It's revealed once
-    // both are ready, or after a 5s cap in case Spotify is slow or blocked.
-    // Phones don't show the player, so they don't wait for it.
-    const revealed = assetsLoaded && (spotifyReady || isMobile);
+    // Spotify player starts loading alongside the gallery thumbnails. The page
+    // is revealed once the thumbnails are in; the player fades in on its own.
+    const revealed = assetsLoaded;
 
     return (
         <>
@@ -175,15 +164,16 @@ function App() {
                             alt={profile.name}
                             className="photo-frame profile-photo-large"
                         />
-                        {songId && <iframe
-                            className="spotify-embed"
-                            style={{ borderRadius: '12px', border: 0, flex: 1, height: '160px' }}
-                            src={`https://open.spotify.com/embed/track/${songId}?utm_source=generator&theme=1`}
-                            allowFullScreen=""
-                            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-                            onLoad={() => setSpotifyReady(true)}
-                            title="Spotify Playlist"
-                        ></iframe>}
+                        <div className="spotify-slot">
+                            {songId && <iframe
+                                className={`spotify-embed${spotifyReady ? ' loaded' : ''}`}
+                                src={`https://open.spotify.com/embed/track/${songId}?utm_source=generator&theme=1`}
+                                allowFullScreen=""
+                                allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                                onLoad={() => setSpotifyReady(true)}
+                                title="Spotify Playlist"
+                            ></iframe>}
+                        </div>
                     </div>
                     <p className="hero-bio fade-in-up" style={{ width: '100%' }}>{profile.bio}</p>
                     {/* <hr className="content-divider fade-in-up" style={{ marginTop: '36px', marginBottom: '36px' }} /> */}

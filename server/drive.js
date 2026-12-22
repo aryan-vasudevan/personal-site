@@ -15,8 +15,16 @@ const byName = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base'
 
 export const driveEnabled = Boolean(API_KEY && ROOT_FOLDER);
 
-let cache = { at: 0, sections: {}, thumbs: new Map() };
+let cache = { at: 0, sections: {}, thumbs: new Map(), versions: new Map() };
 let refreshing = null;
+
+// Resized images kept in memory so visitors don't wait on Google. Keyed by
+// file version, so a photo replaced in Drive is fetched fresh. A Map keeps
+// insertion order, so the oldest images are dropped first past the cap.
+const IMAGE_CACHE_BYTES = 200 * 1024 * 1024;
+const images = new Map();
+const loading = new Map();
+let imageBytes = 0;
 
 async function driveList(query, fields) {
     const files = [];
@@ -49,17 +57,22 @@ async function refresh() {
 
     const sections = {};
     const thumbs = new Map();
+    const versions = new Map();
     for (const folder of folders) {
-        const images = await driveList(
+        const files = await driveList(
             `'${folder.id}' in parents and mimeType contains 'image/' and trashed = false`,
-            'id, name, thumbnailLink'
+            'id, name, thumbnailLink, modifiedTime'
         );
-        images.sort((a, b) => byName.compare(a.name, b.name));
-        sections[folder.name.toLowerCase()] = images.map((img) => img.id);
-        images.forEach((img) => thumbs.set(img.id, img.thumbnailLink));
+        files.sort((a, b) => byName.compare(a.name, b.name));
+        sections[folder.name.toLowerCase()] = files.map((file) => file.id);
+        files.forEach((file) => {
+            thumbs.set(file.id, file.thumbnailLink);
+            versions.set(file.id, Date.parse(file.modifiedTime));
+        });
     }
 
-    cache = { at: Date.now(), sections, thumbs };
+    cache = { at: Date.now(), sections, thumbs, versions };
+    warmThumbnails();
 }
 
 async function ensureFresh() {
@@ -72,12 +85,61 @@ async function ensureFresh() {
     await refreshing;
 }
 
+function loadImage(id, size) {
+    const key = `${id}:${cache.versions.get(id)}:${size}`;
+    if (images.has(key)) return Promise.resolve(images.get(key));
+    if (loading.has(key)) return loading.get(key);
+
+    const link = cache.thumbs.get(id);
+    const px = SIZES[size];
+    // "-rj" makes Google re-encode as JPEG, so large PNGs don't come through as-is.
+    const url = link
+        ? link.replace(/=s\d+$/, `=s${px}-rj`)
+        : `https://drive.google.com/thumbnail?id=${id}&sz=s${px}`;
+
+    const promise = fetch(url)
+        .then(async (upstream) => {
+            if (!upstream.ok) throw new Error(`Drive image ${upstream.status}`);
+            const image = {
+                type: upstream.headers.get('content-type') || 'image/jpeg',
+                body: Buffer.from(await upstream.arrayBuffer()),
+            };
+            images.set(key, image);
+            imageBytes += image.body.length;
+            for (const [oldKey, old] of images) {
+                if (imageBytes <= IMAGE_CACHE_BYTES) break;
+                images.delete(oldKey);
+                imageBytes -= old.body.length;
+            }
+            return image;
+        })
+        .finally(() => loading.delete(key));
+    loading.set(key, promise);
+    return promise;
+}
+
+// Fetch every thumbnail after each listing refresh, a few at a time, so even
+// the first visitor gets them from memory.
+async function warmThumbnails() {
+    const queue = Object.values(cache.sections).flat();
+    const worker = async () => {
+        while (queue.length) {
+            await loadImage(queue.shift(), 'thumb').catch(() => {});
+        }
+    };
+    await Promise.all(Array.from({ length: 4 }, worker));
+}
+
 export async function getSection(name, baseUrl) {
     await ensureFresh();
-    return (cache.sections[name] || []).map((id) => ({
-        src: `${baseUrl}/api/image/${id}?size=thumb`,
-        full: `${baseUrl}/api/image/${id}?size=full`,
-    }));
+    // The version in the URL makes browsers refetch a photo replaced in Drive.
+    return (cache.sections[name] || []).map((id) => {
+        const v = cache.versions.get(id);
+        return {
+            src: `${baseUrl}/api/image/${id}?size=thumb&v=${v}`,
+            full: `${baseUrl}/api/image/${id}?size=full&v=${v}`,
+        };
+    });
 }
 
 export async function sendImage(req, res) {
@@ -89,19 +151,8 @@ export async function sendImage(req, res) {
         return res.sendStatus(404);
     }
 
-    const px = SIZES[req.query.size] || SIZES.full;
-    const link = cache.thumbs.get(id);
-    // "-rj" makes Google re-encode as JPEG, so large PNGs don't come through as-is.
-    const url = link
-        ? link.replace(/=s\d+$/, `=s${px}-rj`)
-        : `https://drive.google.com/thumbnail?id=${id}&sz=s${px}`;
-
-    const upstream = await fetch(url);
-    if (!upstream.ok) {
-        return res.sendStatus(502);
-    }
-
-    res.set('Content-Type', upstream.headers.get('content-type') || 'image/jpeg');
+    const image = await loadImage(id, SIZES[req.query.size] ? req.query.size : 'full');
+    res.set('Content-Type', image.type);
     res.set('Cache-Control', 'public, max-age=86400');
-    res.send(Buffer.from(await upstream.arrayBuffer()));
+    res.send(image.body);
 }
