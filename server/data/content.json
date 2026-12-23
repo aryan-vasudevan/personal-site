@@ -26,7 +26,7 @@
             "description": "A computer vision system using zone detection and OCR to authenticate your license plate and open your garage.",
             "url": "https://github.com/aryan-vasudevan/garage-vision",
             "video": "https://lnkd.in/p/gyKs3SU3",
-            "image": ""
+            "image": "1.png"
         },
         {
             "title": "Bézier Splines",
@@ -34,7 +34,7 @@
             "description": "A library of various Bézier curve methods built with De Casteljau's algorithm.",
             "url": "https://github.com/aryan-vasudevan/bezier-splines",
             "video": "",
-            "image": ""
+            "image": "2.svg"
         },
         {
             "title": "DOOMCHOOM",
@@ -42,7 +42,7 @@
             "description": "A C++ raycasting engine inspired by DOOM I and II",
             "url": "https://github.com/aryan-vasudevan/DOOMCHOOM",
             "video": "",
-            "image": ""
+            "image": "3.webp"
         }
     ],
     "spotifyFallback": [
