@@ -3,10 +3,14 @@
         "name": "Aryan Vasudevan",
         "title": "Software Engineer",
         "location": "Toronto",
-        "bio": ["Hey! I'm Aryan, a Software Engineer based in Toronto. I'm currently pursuing a Bachelor's in Computer Science and an Astrophysics Minor at the University of Waterloo.",
-                "Previously, I've been a 2x engineering intern @ Roboflow, a YC-backed startup centered on Computer Vision.",
-                "Some of my hobbies include badminton, cooking, and thinking about stuff."],
-        "current": ["I love building things. Currently, I'm building DOOMCHOOM, a C++ raycasting engine inspired by DOOM I and II."],
+        "bio": [
+            "Hey! I'm Aryan, a Software Engineer based in Toronto. I'm currently pursuing a Bachelor's in Computer Science and an Astrophysics Minor at the University of Waterloo.",
+            "Previously, I've been a 2x engineering intern @ Roboflow, a YC-backed startup centered on Computer Vision.",
+            "Some of my hobbies include badminton, cooking, and thinking about stuff."
+        ],
+        "current": [
+            "I love building things. Currently, I'm building DOOMCHOOM, a C++ raycasting engine inspired by DOOM I and II."
+        ],
         "photo": "profile.jpg",
         "email": "vasudevan.aryan@gmail.com",
         "github": "https://github.com/aryan-vasudevan",
@@ -15,6 +19,32 @@
         "spotify": "https://open.spotify.com/user/jcnvfilcmbb2o1ufat2t0df41?si=30cc67df99944bb1",
         "resume": "resume.pdf"
     },
+    "projects": [
+        {
+            "title": "Garage Vision",
+            "tags": ["computer vision", "hardware"],
+            "description": "A computer vision system using zone detection and OCR to authenticate your license plate and open your garage.",
+            "url": "https://github.com/aryan-vasudevan/garage-vision",
+            "video": "https://lnkd.in/p/gyKs3SU3",
+            "image": ""
+        },
+        {
+            "title": "Bézier Splines",
+            "tags": ["lib", "numpy", "simulation"],
+            "description": "A library of various Bézier curve methods built with De Casteljau's algorithm.",
+            "url": "https://github.com/aryan-vasudevan/bezier-splines",
+            "video": "",
+            "image": ""
+        },
+        {
+            "title": "DOOMCHOOM",
+            "tags": ["C++", "raycasting"],
+            "description": "A C++ raycasting engine inspired by DOOM I and II",
+            "url": "https://github.com/aryan-vasudevan/DOOMCHOOM",
+            "video": "",
+            "image": ""
+        }
+    ],
     "spotifyFallback": [
         "58TaFP5j5i9swOf584yon2",
         "2cYqizR4lgvp4Qu6IQ3qGN",

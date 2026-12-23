@@ -27,6 +27,12 @@ const profile = {
     resume: asset(content.profile.resume),
 };
 
+// Project preview images live in public/projects/; full URLs pass through.
+const projects = (content.projects || []).map((p) => ({
+    ...p,
+    image: p.image && !/^https?:/.test(p.image) ? asset(`projects/${p.image}`) : p.image,
+}));
+
 app.use(cors());
 app.use(express.json());
 
@@ -50,6 +56,10 @@ app.get('/api/song', async (req, res) => {
         || fallback[Math.floor(Math.random() * fallback.length)];
     res.set('Cache-Control', 'no-store');
     res.json({ id });
+});
+
+app.get('/api/projects', (req, res) => {
+    res.json(projects);
 });
 
 app.get('/api/art', async (req, res) => {

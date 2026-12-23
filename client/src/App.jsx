@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import Hero from './components/Hero';
+import Projects from './components/Projects';
 import './App.css';
 
 const SOCIAL_PATHS = {
@@ -49,7 +50,8 @@ function App() {
     const [profile, setProfile] = useState(null);
     const [gallery, setGallery] = useState(null);
     const [art, setArt] = useState(null);
-    const [activeTab, setActiveTab] = useState('art');
+    const [projects, setProjects] = useState(null);
+    const [activeTab, setActiveTab] = useState('projects');
     const [assetsLoaded, setAssetsLoaded] = useState(false);
     const [spotifyReady, setSpotifyReady] = useState(false);
     const [songId, setSongId] = useState(null);
@@ -57,7 +59,7 @@ function App() {
         if (profile?.photo) {
             document.documentElement.style.setProperty('--profile-photo-url', `url(${profile.photo})`);
         }
-    }, [profile, art]);
+    }, [profile, projects]);
 
     useEffect(() => {
 
@@ -70,6 +72,14 @@ function App() {
             .then(res => res.json())
             .then(data => setSongId(data.id))
             .catch(err => console.error('Error fetching song:', err));
+
+        fetch(`${API_URL}/api/projects`)
+            .then(res => res.json())
+            .then(data => setProjects(data))
+            .catch(err => {
+                console.error('Error fetching projects:', err);
+                setProjects([]);
+            });
 
         fetch(`${API_URL}/api/art`)
             .then(res => res.json())
@@ -89,13 +99,11 @@ function App() {
     }, []);
 
     useEffect(() => {
-        if (!profile || !art) return;
+        if (!profile || !projects) return;
 
-        // Wait for the tab shown on load (Art); Photos load when opened.
-        const imagesToLoad = [
-            profile.photo,
-            ...art.map(img => img.src)
-        ];
+        // The page opens on Projects, which only needs its list; Art and
+        // Photos load when opened.
+        const imagesToLoad = [profile.photo];
 
         const imagePromises = imagesToLoad.map(src => {
             return new Promise((resolve) => {
@@ -168,13 +176,12 @@ function App() {
                     </div>
                     {/* <hr className="content-divider fade-in-up" style={{ marginTop: '36px', marginBottom: '36px' }} /> */}
                     <nav className="nav fade-in-up" style={{ marginBottom: '12px', width: '100%' }}>
-                        <a href={profile.github} className="tag tag-external" target="_blank" rel="noopener noreferrer">
-                            GitHub
-                            <TagIcon name="arrow" />
-                        </a>
-                        <a href={profile.resume} className="tag tag-external" target="_blank" rel="noopener noreferrer">
-                            Resume
-                            <TagIcon name="arrow" />
+                        <a
+                            href="#projects"
+                            className={activeTab === 'projects' ? 'tag active' : 'tag'}
+                            onClick={(e) => { e.preventDefault(); setActiveTab('projects'); }}
+                        >
+                            Projects
                         </a>
                         <a
                             href="#art"
@@ -190,9 +197,15 @@ function App() {
                         >
                             Photos
                         </a>
+                        <a href={profile.resume} className="tag tag-external" target="_blank" rel="noopener noreferrer">
+                            Resume
+                            <TagIcon name="arrow" />
+                        </a>
                     </nav>
                     <div key={activeTab} className="content-area fade-in-up">
-                        <Hero gallery={activeTab === 'art' ? art : gallery} tall={activeTab === 'art'} />
+                        {activeTab === 'projects'
+                            ? <Projects projects={projects} />
+                            : <Hero gallery={activeTab === 'art' ? art : gallery} tall={activeTab === 'art'} />}
                     </div>
                     <footer className="social-footer fade-in-up">
                         <SocialIcon name="github" href={profile.github} />
