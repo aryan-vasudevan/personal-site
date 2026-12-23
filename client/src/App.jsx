@@ -117,7 +117,7 @@ function App() {
         Promise.all(imagePromises).then(() => {
             setAssetsLoaded(true);
         });
-    }, [profile]);
+    }, [profile, projects]);
 
     if (!profile) {
         return (
